@@ -27,6 +27,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Generate Prisma clients
+        run: |
+          for service in event-service booking-service notification-service preference-service auth-service; do
+            npm exec --workspace="$service" -- prisma generate --schema=prisma/schema.prisma
+          done
+
       - name: TypeScript typecheck
         run: npm run typecheck --workspaces --if-present
 

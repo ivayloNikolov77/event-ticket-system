@@ -1,0 +1,42 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum NotificationType {
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  NEW_EVENT_MATCH
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+}
+
+model Notification {
+  id        String             @id @default(uuid()) @db.Uuid
+  userId    String             @db.Uuid
+  type      NotificationType
+  status    NotificationStatus @default(UNREAD)
+  title     String
+  message   String
+  eventId   String             @db.Uuid
+  bookingId String?             @db.Uuid
+
+  // Identifies the Kafka event that produced this notification.
+  // Prevents duplicate notifications when Kafka redelivers a message.
+  sourceEventId String @unique @db.Uuid
+
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([userId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}

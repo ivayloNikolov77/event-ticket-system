@@ -1,0 +1,46 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserPreference {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  categories PreferenceCategory[]
+  locations  PreferenceLocation[]
+
+  @@map("user_preferences")
+}
+
+model PreferenceCategory {
+  id           String @id @default(uuid()) @db.Uuid
+  preferenceId String @db.Uuid
+  category     String
+
+  preference UserPreference @relation(fields: [preferenceId],references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, category])
+  @@index([category])
+  @@map("preference_categories")
+}
+
+model PreferenceLocation {
+  id           String @id @default(uuid()) @db.Uuid
+  preferenceId String @db.Uuid
+  location     String
+
+  preference UserPreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, location])
+  @@index([location])
+  @@map("preference_locations")
+}

@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Event {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  category    String
+  location    String
+  startDate   DateTime
+  endDate     DateTime?
+  price       Decimal  @db.Decimal(10, 2)
+  totalTickets Int
+  availableTickets Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  reservations TicketReservation[]
+
+  @@index([category])
+  @@index([location])
+  @@index([startDate])
+  @@map("events")
+}
+
+enum ReservationStatus {
+  ACTIVE
+  RELEASED
+}
+
+model TicketReservation {
+  id        String            @id @default(uuid()) @db.Uuid
+  bookingId String            @unique @db.Uuid
+  userId    String            @db.Uuid
+  eventId   String            @db.Uuid
+  quantity  Int
+  status    ReservationStatus @default(ACTIVE)
+  createdAt DateTime          @default(now())
+  releasedAt DateTime?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([eventId, status])
+  @@index([userId, createdAt])
+  @@map("ticket_reservations")
+}
+
+model OutboxMessage {
+  id            String    @id @default(uuid()) @db.Uuid
+  topic         String
+  messageKey    String
+  payload       Json
+  createdAt     DateTime  @default(now())
+  publishedAt   DateTime?
+  attempts      Int       @default(0)
+  lastError     String?
+  nextAttemptAt DateTime  @default(now())
+  lockedAt      DateTime?
+
+  @@index([publishedAt, nextAttemptAt])
+  @@map("outbox_messages")
+}

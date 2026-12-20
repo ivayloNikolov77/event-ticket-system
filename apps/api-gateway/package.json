@@ -1,0 +1,23 @@
+{
+  "name": "api-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@event-ticket-system/config": "^1.0.0",
+    "@event-ticket-system/logger": "^1.0.0",
+    "http-proxy-middleware": "^4.2.2",
+    "jose": "^6.3.1",
+    "prom-client": "^15.1.3"
+  }
+}

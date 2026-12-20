@@ -11,6 +11,8 @@ COPY packages ./packages
 RUN npm ci
 
 ARG SERVICE
+ARG DATABASE_URL=postgresql://event_user:local_dev_password@localhost:5432/event_service
+
 ENV SERVICE=${SERVICE}
 ENV NODE_ENV=production
 

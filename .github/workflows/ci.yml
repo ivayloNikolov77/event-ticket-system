@@ -28,6 +28,8 @@ jobs:
         run: npm ci
 
       - name: Generate Prisma clients
+        env:
+          DATABASE_URL: postgresql://event_user:local_dev_password@localhost:5432/event_service
         run: |
           for service in event-service booking-service notification-service preference-service auth-service; do
             npm exec --workspace="$service" -- prisma generate --schema=prisma/schema.prisma
